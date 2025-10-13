@@ -20,20 +20,10 @@ export default class extends Plugin {
     this.registerScript('./addon/fold/comment-fold.js')
     this.registerScript('./addon/fold/indent-fold.js')
 
+    this.tryDecorateMode()
     this.register(
       decorate.returnValue(editor.fences, 'addCodeBlock', (_, cm) => {
-        if (!this._isModeFixed) {
-          for (const lang of FOLD_BY_INDENT) {
-            this.register(
-              // @ts-ignore
-              decorate.returnValue(CodeMirror.modes, lang, (_, results) => {
-                // @ts-ignore
-                results.fold = 'indent'
-                return results
-              }))
-          }
-          this._isModeFixed = true
-        }
+        this.tryDecorateMode()
 
         const gutters = cm.getOption('gutters') ?? []
         // @ts-ignore
@@ -41,6 +31,21 @@ export default class extends Plugin {
         cm.setOption('gutters', [...gutters, 'CodeMirror-foldgutter'])
         return cm
       }))
+  }
+
+  tryDecorateMode() {
+    if (!this._isModeFixed) {
+      for (const lang of FOLD_BY_INDENT) {
+        this.register(
+          // @ts-ignore
+          decorate.returnValue(CodeMirror.modes, lang, (_, results) => {
+            // @ts-ignore
+            results.fold = 'indent'
+            return results
+          }))
+      }
+      this._isModeFixed = true
+    }
   }
 
   registerScript(url: string) {
