@@ -4,7 +4,7 @@ import { editor } from 'typora'
 import type * as CodeMirror from 'codemirror'
 
 
-const FOLD_BY_INDENT = ['ruby', 'sql']
+const FOLD_BY_INDENT = ['ruby', 'sql', 'yaml']
 
 export default class extends Plugin {
 
