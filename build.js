@@ -11,7 +11,6 @@ const IS_DEV = !IS_PROD
 
 await fs.rm('./dist', { recursive: true, force: true })
 await fs.mkdir('./dist/addon/fold', { recursive: true })
-await fs.cp('./src/locales', './dist/locales', { recursive: true })
 await fs.cp('./node_modules/codemirror/addon/fold', './dist/addon/fold', { recursive: true })
 
 await esbuild.build({

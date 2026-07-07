@@ -2,21 +2,15 @@ import 'codemirror/addon/fold/foldgutter.css'
 import { Plugin, decorate, path } from '@typora-community-plugin/core'
 import { editor } from 'typora'
 import type * as CodeMirror from 'codemirror'
-import * as Locale from './locales/lang.en.json'
 
 
 const FOLD_BY_INDENT = ['ruby', 'sql', 'yaml']
 
-export default class extends Plugin<typeof Locale> {
-
-  i18n!: I18n<Locale>
+export default class extends Plugin {
 
   private _isModeFixed = false
 
   onload() {
-    this.i18n = new I18n<Locale>({
-      localePath: path.join(this.manifest.dir!, 'locales')
-    })
 
     this.registerScript('./addon/fold/foldcode.js')
     this.registerScript('./addon/fold/foldgutter.js')
