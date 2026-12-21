@@ -8,7 +8,8 @@
   "scripts": {
     "build:dev": "node build.js",
     "build": "rollup -c rollup.config.js",
-    "pack": "pnpm run build && node pack.js"
+    "pack": "pnpm run build && node pack.js",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -37,7 +38,8 @@
     "rollup-plugin-typora": "npm:@typora-community-plugin/rollup-plugin-typora@^1.0.3",
     "sass": "^1.69.5",
     "tslib": "^2.6.2",
-    "typescript": "^5.1.6"
+    "typescript": "^5.1.6",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "codemirror": "^5"
