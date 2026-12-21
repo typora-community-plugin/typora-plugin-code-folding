@@ -1,14 +1,23 @@
 import 'codemirror/addon/fold/foldgutter.css'
 import { Plugin, decorate, path } from '@typora-community-plugin/core'
 import { editor } from 'typora'
-import type * as CodeMirror from 'codemirror'
 
 
 const FOLD_BY_INDENT = ['ruby', 'sql', 'yaml']
 
+interface CodeMirrorGlobal {
+  modes?: Record<string, unknown>
+  defineMode?: (...args: unknown[]) => unknown
+}
+
+function getCodeMirror() {
+  return (globalThis as { CodeMirror?: CodeMirrorGlobal }).CodeMirror
+}
+
 export default class extends Plugin {
 
   private _isModeFixed = false
+  private _fixedModes = new Set<string>()
 
   onload() {
 
@@ -21,6 +30,11 @@ export default class extends Plugin {
     this.registerScript('./addon/fold/indent-fold.js')
 
     this.tryDecorateMode()
+    const codeMirror = getCodeMirror()
+    if (codeMirror) {
+      this.register(
+        decorate.afterCall(codeMirror, 'defineMode', () => this.tryDecorateMode()))
+    }
     this.register(
       decorate.returnValue(editor.fences, 'addCodeBlock', (_, cm) => {
         this.tryDecorateMode()
@@ -34,18 +48,24 @@ export default class extends Plugin {
   }
 
   tryDecorateMode() {
-    if (!this._isModeFixed) {
-      for (const lang of FOLD_BY_INDENT) {
-        this.register(
-          // @ts-ignore
-          decorate.returnValue(CodeMirror.modes, lang, (_, results) => {
-            // @ts-ignore
-            results.fold = 'indent'
-            return results
-          }))
-      }
-      this._isModeFixed = true
+    if (this._isModeFixed) return
+
+    const modes = getCodeMirror()?.modes
+    if (!modes) return
+
+    for (const lang of FOLD_BY_INDENT) {
+      if (this._fixedModes.has(lang)) continue
+      if (typeof modes[lang] !== 'function') continue
+
+      this._fixedModes.add(lang)
+      this.register(
+        decorate.returnValue(modes, lang, (_, results) => {
+          results.fold = 'indent'
+          return results
+        }))
     }
+
+    this._isModeFixed = this._fixedModes.size === FOLD_BY_INDENT.length
   }
 
   registerScript(url: string) {
