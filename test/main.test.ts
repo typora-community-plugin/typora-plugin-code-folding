@@ -284,6 +284,44 @@ describe('tryDecorateMode', () => {
     expect(modes.ruby().fold).toBe('indent')
   })
 
+  it('uses brace-paren, brace and indent helpers for newly supported modes', () => {
+    const modes: Modes = {
+      clojure: () => ({}),
+      commonlisp: () => ({}),
+      mathematica: () => ({}),
+      scheme: () => ({}),
+      smalltalk: () => ({}),
+      perl: () => ({}),
+      nginx: () => ({}),
+      toml: () => ({}),
+      apache: () => ({}),
+      haskell: () => ({}),
+      lua: () => ({}),
+      pascal: () => ({}),
+      vb: () => ({}),
+      velocity: () => ({ fold: 'velocity' }),
+    }
+    installCodeMirror(createCodeMirror(modes))
+    const plugin = createPlugin()
+
+    plugin.tryDecorateMode()
+
+    expect(modes.clojure().fold).toBe('brace-paren')
+    expect(modes.commonlisp().fold).toBe('brace-paren')
+    expect(modes.mathematica().fold).toBe('brace-paren')
+    expect(modes.scheme().fold).toBe('brace-paren')
+    expect(modes.smalltalk().fold).toBe('brace-paren')
+    expect(modes.perl().fold).toBe('brace')
+    expect(modes.nginx().fold).toBe('brace')
+    expect(modes.toml().fold).toBe('brace')
+    expect(modes.apache().fold).toBe('indent')
+    expect(modes.haskell().fold).toBe('indent')
+    expect(modes.lua().fold).toBe('indent')
+    expect(modes.pascal().fold).toBe('indent')
+    expect(modes.vb().fold).toBe('indent')
+    expect(modes.velocity().fold).toBe('indent')
+  })
+
   it('skips modes that are not functions', () => {
     const modes: Modes = {
       ruby: () => ({}),
